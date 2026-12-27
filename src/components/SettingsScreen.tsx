@@ -63,7 +63,7 @@ export default function SettingsScreen({ data, setData, month, onBack }: Props) 
       const json = JSON.parse(await f.text());
       if (json.app !== 'quan-ly-tro' || !valid(json.data)) throw new Error();
       if (!confirm('Ghi đè toàn bộ dữ liệu hiện tại bằng file này?')) return;
-      setData(normalize(json.data));
+      setData({ ...normalize(json.data), updatedAt: Date.now() });
       setMessage('Đã nhập dữ liệu thành công.');
     } catch { setMessage('Lỗi: đây không phải file sao lưu hợp lệ. Dữ liệu cũ được giữ nguyên.'); }
   }
