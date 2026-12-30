@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { sync, useUser } from '../services/syncService';
+import { lastSync, sync, useUser } from '../services/syncService';
 import type { AppData, Status } from '../types';
 import { money, total } from '../utils/billing';
 const label: Record<Status, [string, string]> = {
@@ -47,6 +47,7 @@ export default function Home({ apply, data, month, setMonth, onOpen }: Props) {
           <button onClick={() => shift(1)} aria-label="Tháng sau" className="h-full w-16 text-3xl">›</button>
         </div>
         <p className="mt-4 text-sm">Đã chốt {done}/{data.rooms.length} phòng</p>
+        {user && <p className="text-sm">Đồng bộ lúc: {lastSync()}</p>}
         <div className="mt-2 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-white p-3 text-emerald-700"><p className="text-sm">Đã thu</p><p className="text-xl font-bold">{money(sum('paid'))}</p></div>
           <div className="rounded-2xl bg-white p-3 text-orange-600"><p className="text-sm">Chưa thu</p><p className="text-xl font-bold">{money(sum('waiting'))}</p></div>
@@ -60,6 +61,7 @@ export default function Home({ apply, data, month, setMonth, onOpen }: Props) {
           </button>
         )}
         <button onClick={() => onOpen('sheet')} className="mt-4 h-14 w-full rounded-2xl bg-gradient-to-r from-amber-300 to-orange-300 font-bold shadow">Chụp tờ ghi số cả {data.rooms.length} phòng</button>
+        <button onClick={() => onOpen('stats')} className="mt-3 h-14 w-full rounded-2xl bg-white font-bold text-indigo-700 shadow-sm">Thống kê điện nước, lãi lỗ</button>
         <ul className="mt-4 space-y-3">
           {list.map(({ room, bill }, i) => {
             const [text, color] = label[bill?.status ?? 'open'];

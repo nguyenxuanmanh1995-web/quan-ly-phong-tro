@@ -13,4 +13,5 @@ export interface Bill {
 }
 /** bills['2026-12']['P101'] */
 export type Bills = Record<string, Record<string, Bill>>;
-export interface AppData { rooms: Room[]; settings: Settings; bills: Bills; updatedAt: number; }
+export interface AppData { rooms: Room[]; settings: Settings; bills: Bills; updatedAt: number;
+  utility?: Record<string, { electric?: number; water?: number }>; }

@@ -26,8 +26,21 @@ export default function SheetScreen({ data, setData, month, onBack }: Props) {
     if (!localStorage.getItem(KEY_STORE)) return setMessage('Chưa có Gemini API Key. Hãy nhập key trong Cài đặt.');
     setBusy(true); setMessage('');
     try {
-      const img = await compressImage(file, 2048);
+      const img = await compressImage(file, 1600);
       setImage(img);
+      await read(img);
+    } catch (e) { setMessage((e as Error).message); }
+    finally { setBusy(false); }
+  }
+
+  async function retry() {
+    setBusy(true); setMessage('');
+    try { await read(image); }
+    catch (e) { setMessage((e as Error).message); }
+    finally { setBusy(false); }
+  }
+
+  async function read(img: string) {
       const found = await readSheet(img, data.rooms.map((r) => r.name), data.settings.geminiModel);
       const next = { ...rows };
       let count = 0;
@@ -40,8 +53,6 @@ export default function SheetScreen({ data, setData, month, onBack }: Props) {
       }
       setRows(next);
       setMessage(`AI đọc được ${count}/${data.rooms.length * 2 - data.rooms.filter((r) => r.skipElectricity).length} số. Hãy so từng số với ảnh trước khi lưu.`);
-    } catch (e) { setMessage((e as Error).message); }
-    finally { setBusy(false); }
   }
 
   const drafts = data.rooms.map((room) => {
@@ -79,6 +90,12 @@ export default function SheetScreen({ data, setData, month, onBack }: Props) {
         <input type="file" accept="image/*" capture="environment" className="hidden" disabled={busy}
           onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
+      <label className={`mt-2 flex h-14 items-center justify-center rounded-xl border-2 border-amber-400 bg-white font-bold ${busy ? 'opacity-40' : ''}`}>
+        Chọn ảnh có sẵn trong máy
+        <input type="file" accept="image/*" className="hidden" disabled={busy}
+          onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
+      </label>
+      {image && <button disabled={busy} onClick={retry} className="mt-2 h-14 w-full rounded-xl bg-indigo-700 font-bold text-white disabled:opacity-40">{busy ? 'Đang đọc ảnh…' : 'Đọc lại ảnh này'}</button>}
       {message && <p role="status" className="mt-3 rounded-xl bg-amber-100 p-3">{message}</p>}
       {image && (
         <div className="mt-3 max-h-[60vh] overflow-auto rounded-xl bg-white">

@@ -119,8 +119,6 @@ export default function SettingsScreen({ data, setData, month, onBack }: Props) 
       <Group title="Đọc ảnh bằng Gemini">
         <Input type={show ? 'text' : 'password'} label="Gemini API Key" value={key} onChange={(v) => { setKey(v.trim()); localStorage.setItem(KEY_STORE, v.trim()); }} />
         <button onClick={() => setShow(!show)} className="h-12 underline">{show ? 'Ẩn key' : 'Hiện key'}</button>
-        <label className="block">Tên model<input list="models" className={box} value={s.geminiModel} onChange={(e) => setSettings({ geminiModel: e.target.value.trim() })} /></label>
-        <datalist id="models"><option value="gemini-flash-latest" /><option value="gemini-flash-lite-latest" /></datalist>
       </Group>
 
       <SyncBox data={data} apply={setData} />

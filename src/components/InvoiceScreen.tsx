@@ -1,5 +1,4 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
-import { compressImage } from '../services/geminiService';
 import { drawInvoice, fileName, summary } from '../utils/invoiceCanvas';
 import type { AppData, Bill } from '../types';
 interface Props { data: AppData; setData: Dispatch<SetStateAction<AppData>>; roomId: string; month: string; onBack: () => void; onEdit: () => void; }
@@ -52,12 +51,14 @@ export default function InvoiceScreen({ data, setData, roomId, month, onBack, on
     }
     setMessage('Đã chép tin nhắn.');
   }
-  async function uploadQr(f?: File) {
-    if (!f) return;
-    try {
-      const bankQr = await compressImage(f, 1200);
-      setData((d) => ({ ...d, updatedAt: Date.now(), settings: { ...d.settings, bankQr } }));
-    } catch (e) { setMessage((e as Error).message); }
+  function remove() {
+    if (!confirm(`Xóa hóa đơn ${room.name} tháng ${month.slice(5)}/${month.slice(0, 4)}?`)) return;
+    setData((d) => {
+      const rest = { ...d.bills[month] };
+      delete rest[roomId];
+      return { ...d, updatedAt: Date.now(), bills: { ...d.bills, [month]: rest } };
+    });
+    onBack();
   }
   function setStatus(status: Bill['status']) {
     const now = Date.now();
@@ -76,11 +77,9 @@ export default function InvoiceScreen({ data, setData, roomId, month, onBack, on
         <button onClick={() => setStatus('waiting')} aria-pressed={bill.status === 'waiting'} className={`${big} ${bill.status === 'waiting' ? 'bg-amber-300' : 'bg-white'}`}>Chờ thanh toán</button>
         <button onClick={() => setStatus('paid')} aria-pressed={bill.status === 'paid'} className={`${big} ${bill.status === 'paid' ? 'bg-emerald-300' : 'bg-white'}`}>Đã thu tiền</button>
       </div>
-      <label className={`${big} border-2 border-dashed border-slate-400`}>
-        {qr ? 'Đổi ảnh mã QR' : 'Tải ảnh mã QR ngân hàng lên'}
-        <input type="file" accept="image/*" className="hidden" onChange={(e) => { uploadQr(e.target.files?.[0]); e.target.value = ''; }} />
-      </label>
+      {!qr && <p className="mt-3 rounded-xl bg-amber-100 p-3">Chưa có mã QR. Hãy tải lên một lần trong Cài đặt.</p>}
       <button onClick={onEdit} className={`${big} text-slate-600`}>Sửa chỉ số</button>
+      <button onClick={remove} className={`${big} border-2 border-red-300 text-red-700`}>Xóa hóa đơn này</button>
     </main>
   );
 }

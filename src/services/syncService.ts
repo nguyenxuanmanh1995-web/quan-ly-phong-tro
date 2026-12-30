@@ -68,6 +68,7 @@ export async function sync(mode: 'push' | 'pull' | 'auto', data: AppData, apply:
 export function useAutoSync(data: AppData, apply: (d: AppData) => void) {
   const user = useUser();
   const [status, setStatus] = useState('');
+  const [, setSyncedAt] = useState(0); // để Trang chủ cập nhật giờ đồng bộ
   const latest = useRef(data);
   latest.current = data;
   const sent = useRef(new Set<number>()); // các mốc do chính máy này đẩy lên
@@ -80,6 +81,7 @@ export function useAutoSync(data: AppData, apply: (d: AppData) => void) {
     localStorage.setItem(baseKey, String(at));
     localStorage.setItem('sync-time', new Date().toLocaleString('vi-VN'));
     setStatus('');
+    setSyncedAt(Date.now());
   };
   const conflict = 'Máy này và mây đều có thay đổi. Vào Cài đặt chọn "Đồng bộ lên mây" (giữ máy này) hoặc "Tải dữ liệu từ mây".';
 
@@ -120,9 +122,8 @@ export function useAutoSync(data: AppData, apply: (d: AppData) => void) {
 
   useEffect(() => {
     if (!uid) return;
-    const stop = onSnapshot(doc(db!, 'users', uid, 'app', 'data'), { includeMetadataChanges: true }, (snap) => {
-      if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
-      const cloud = snap.data() as { json: string; updatedAt: number } | undefined;
+    const ref = doc(db!, 'users', uid, 'app', 'data');
+    const receive = (cloud?: { json: string; updatedAt: number }) => {
       if (!cloud) return schedule();
       const local = latest.current;
       if (cloud.updatedAt === local.updatedAt) return mark(cloud.updatedAt);
@@ -133,10 +134,19 @@ export function useAutoSync(data: AppData, apply: (d: AppData) => void) {
       mark(cloud.updatedAt);
       latest.current = next;
       apply(next);
+    };
+    const stop = onSnapshot(ref, { includeMetadataChanges: true }, (snap) => {
+      if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) receive(snap.data() as any);
     }, () => setStatus('Mất kết nối đồng bộ. Kiểm tra quyền (Rules) rồi mở lại app.'));
+    // Dự phòng khi điện thoại ngủ: kiểm tra mỗi phút và mỗi lần mở lại app
+    const check = () => {
+      if (document.visibilityState === 'visible') getDocFromServer(ref).then((s) => receive(s.data() as any)).catch(() => {});
+    };
+    const every = window.setInterval(check, 60000);
+    document.addEventListener('visibilitychange', check);
     const online = () => schedule();
     window.addEventListener('online', online);
-    return () => { stop(); window.removeEventListener('online', online); };
+    return () => { stop(); window.clearInterval(every); document.removeEventListener('visibilitychange', check); window.removeEventListener('online', online); };
   }, [uid]);
 
   return user ? status : '';

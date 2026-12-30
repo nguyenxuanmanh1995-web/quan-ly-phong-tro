@@ -69,6 +69,11 @@ export default function ReadingScreen({ data, setData, roomId, month, onBack, on
         <input type="file" accept="image/*" capture="environment" className="hidden" disabled={!!busy || !key}
           onChange={(e) => { onFile(kind, e.target.files?.[0]); e.target.value = ''; }} />
       </label>
+      <label className={`mt-2 flex h-12 items-center justify-center rounded-xl border-2 border-amber-400 font-bold ${busy || !key ? 'opacity-40' : ''}`}>
+        Chọn ảnh có sẵn
+        <input type="file" accept="image/*" className="hidden" disabled={!!busy || !key}
+          onChange={(e) => { onFile(kind, e.target.files?.[0]); e.target.value = ''; }} />
+      </label>
       <div className="mt-3 grid grid-cols-2 gap-3">
         <label>Số cũ<input inputMode="decimal" className={field} value={f[`${kind}Old`]} onChange={(e) => set(`${kind}Old`, e.target.value)} /></label>
         <label>Số mới<input inputMode="decimal" className={field} value={f[`${kind}New`]} onChange={(e) => set(`${kind}New`, e.target.value)} /></label>

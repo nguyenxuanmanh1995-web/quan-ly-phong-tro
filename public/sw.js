@@ -1,4 +1,4 @@
-const CACHE = 'nha-tro-v2';
+const CACHE = 'nha-tro-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 // Ưu tiên mạng, mất mạng thì lấy bản đã lưu. Không lưu yêu cầu tới máy chủ khác.

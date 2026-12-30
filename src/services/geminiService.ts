@@ -21,11 +21,25 @@ export function compressImage(file: File, max = 1024): Promise<string> {
   });
 }
 
-async function askGemini(image: string, prompt: string, model: string) {
+/** Tự thử lần lượt; sai key thì dừng ngay */
+async function askGemini(image: string, prompt: string, _model: string) {
+  let last: unknown;
+  for (const model of ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-flash-latest']) {
+    try { return await callGemini(image, prompt, model); }
+    catch (e) {
+      if (/Chưa có|lỗi (400|401|403)/.test((e as Error).message)) throw e;
+      last = e;
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+  throw last;
+}
+
+async function callGemini(image: string, prompt: string, model: string) {
   const key = localStorage.getItem(KEY_STORE);
   if (!key) throw new Error('Chưa có Gemini API Key.');
   const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), 30000);
+  const timer = setTimeout(() => stop.abort(), 45000);
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST', signal: stop.signal,
