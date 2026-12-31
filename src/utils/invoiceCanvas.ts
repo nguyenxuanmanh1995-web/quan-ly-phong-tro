@@ -1,3 +1,5 @@
+import qrcode from 'qrcode-generator';
+import { canMakeQR, vietQR } from './vietqr';
 import type { Bill, Room, Settings } from '../types';
 import { money, total } from './billing';
 
@@ -80,7 +82,21 @@ export async function drawInvoice(room: Room, bill: Bill, month: string, setting
   center(money(total(bill)), 58, { bold: true, color: '#fde68a' });
   y += 50;
 
-  if (qr) {
+  if (canMakeQR(bank.bank, bank.account, total(bill))) {
+    const code = qrcode(0, 'M');
+    code.addData(vietQR(bank.account, total(bill), transferNote(room, month)));
+    code.make();
+    const count = code.getModuleCount();
+    const cell = Math.floor(520 / (count + 8));
+    const left = Math.floor((W - cell * count) / 2);
+    y += cell * 4; // viền trắng quanh mã để dễ quét
+    g.fillStyle = '#000';
+    for (let r = 0; r < count; r++)
+      for (let c = 0; c < count; c++)
+        if (code.isDark(r, c)) g.fillRect(left + c * cell, y + r * cell, cell, cell);
+    y += cell * (count + 4);
+    center('Quét mã để chuyển đúng số tiền và nội dung', 26, { color: '#4a6068' });
+  } else if (qr) {
     const img = await loadImage(qr);
     const k = Math.min(520 / img.width, 640 / img.height);
     g.drawImage(img, (W - img.width * k) / 2, y, img.width * k, img.height * k);

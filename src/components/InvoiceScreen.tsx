@@ -77,7 +77,7 @@ export default function InvoiceScreen({ data, setData, roomId, month, onBack, on
         <button onClick={() => setStatus('waiting')} aria-pressed={bill.status === 'waiting'} className={`${big} ${bill.status === 'waiting' ? 'bg-amber-300' : 'bg-white'}`}>Chờ thanh toán</button>
         <button onClick={() => setStatus('paid')} aria-pressed={bill.status === 'paid'} className={`${big} ${bill.status === 'paid' ? 'bg-emerald-300' : 'bg-white'}`}>Đã thu tiền</button>
       </div>
-      {!qr && <p className="mt-3 rounded-xl bg-amber-100 p-3">Chưa có mã QR. Hãy tải lên một lần trong Cài đặt.</p>}
+      {!qr && !/vietin/i.test(data.settings.bank.bank) && <p className="mt-3 rounded-xl bg-amber-100 p-3">Chưa có mã QR. Hãy tải lên một lần trong Cài đặt.</p>}
       <button onClick={onEdit} className={`${big} text-slate-600`}>Sửa chỉ số</button>
       <button onClick={remove} className={`${big} border-2 border-red-300 text-red-700`}>Xóa hóa đơn này</button>
     </main>

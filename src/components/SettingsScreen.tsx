@@ -110,6 +110,7 @@ export default function SettingsScreen({ data, setData, month, onBack }: Props) 
         <Input label="Chi nhánh" value={s.bank.branch} onChange={(v) => setSettings({ bank: { ...s.bank, branch: v } })} />
         <Input label="Chủ tài khoản" value={s.bank.owner} onChange={(v) => setSettings({ bank: { ...s.bank, owner: v } })} />
         <Input numeric label="Số tài khoản" value={s.bank.account} onChange={(v) => setSettings({ bank: { ...s.bank, account: v } })} />
+        <p className="mt-3 text-sm text-slate-600">VietinBank: app tự tạo mã QR cho từng hóa đơn. Ảnh QR bên dưới chỉ dùng khi đổi sang ngân hàng khác.</p>
         {s.bankQr && <img src={s.bankQr} alt="Mã QR hiện tại" className="mx-auto mt-3 max-h-64" />}
         <label className={button}>{s.bankQr ? 'Thay ảnh QR' : 'Tải ảnh mã QR lên'}
           <input type="file" accept="image/*" className="hidden" onChange={(e) => { uploadQr(e.target.files?.[0]); e.target.value = ''; }} />
