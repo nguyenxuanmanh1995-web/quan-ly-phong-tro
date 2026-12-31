@@ -3,7 +3,7 @@ import SyncBox from './SyncBox';
 import { normalize } from '../hooks/useStorage';
 import { compressImage, KEY_STORE } from '../services/geminiService';
 import type { AppData, Room, Settings } from '../types';
-interface Props { data: AppData; setData: Dispatch<SetStateAction<AppData>>; month: string; onBack: () => void; }
+interface Props { data: AppData; setData: Dispatch<SetStateAction<AppData>>; month: string; onBack: () => void; onYear: () => void; }
 const box = 'mt-1 h-12 w-full rounded-lg border border-slate-300 bg-white px-3';
 const button = 'mt-3 flex min-h-[56px] w-full items-center justify-center rounded-xl bg-[#4338ca] px-4 font-bold text-white';
 
@@ -26,7 +26,7 @@ function valid(d: any): boolean {
       [b.rent, b.people, b.extra, b.electricOld, b.electricNew, b.waterOld, b.waterNew].every(num)));
 }
 
-export default function SettingsScreen({ data, setData, month, onBack }: Props) {
+export default function SettingsScreen({ data, setData, month, onBack, onYear }: Props) {
   const s = data.settings;
   const [key, setKey] = useState(localStorage.getItem(KEY_STORE) ?? '');
   const [show, setShow] = useState(false);
@@ -72,6 +72,7 @@ export default function SettingsScreen({ data, setData, month, onBack }: Props) 
     <main className="mx-auto max-w-md px-4 pb-10 pt-[calc(env(safe-area-inset-top)+1rem)]">
       <button onClick={onBack} className="h-12 pr-6 text-lg">‹ Quay lại</button>
       <h1 className="text-2xl font-bold">Cài đặt</h1>
+      <button onClick={onYear} className="mt-3 h-14 w-full rounded-2xl bg-gradient-to-r from-indigo-700 to-fuchsia-600 font-bold text-white shadow">Tổng kết năm</button>
 
       <Group title="Đơn giá và ngày chốt">
         <Input numeric label="Điện (đ/số)" value={s.prices.electric} onChange={(v) => setSettings({ prices: { ...s.prices, electric: Number(v) } })} />
